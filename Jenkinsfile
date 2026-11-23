@@ -1,6 +1,13 @@
 pipeline {
     agent any
 
+    environment {
+        AWS_PROFILE = 'datafrog'
+        AWS_DEFAULT_REGION = 'ap-southeast-2'
+        ECR_REGISTRY = '868335351942.dkr.ecr.ap-southeast-2.amazonaws.com'
+        ECR_REPOSITORY = 'dataforge-airflow'
+    }
+
     stages {
 
         // Stage 1: Checkout source code from GitHub
@@ -19,6 +26,7 @@ pipeline {
                 sh 'python3 --version'
                 sh 'git --version'
                 sh 'docker --version'
+                sh 'aws --version'
             }
         }
 
@@ -70,10 +78,41 @@ pipeline {
             }
         }
 
-        // Stage 7: Pipeline success
+        // Stage 7: Authenticate with Amazon ECR
+        stage('ECR Authentication') {
+            steps {
+                echo 'Authenticating with Amazon ECR...'
+
+                sh '''
+                    aws ecr get-login-password \
+                        --region "$AWS_DEFAULT_REGION" \
+                        --profile "$AWS_PROFILE" |
+                    docker login \
+                        --username AWS \
+                        --password-stdin "$ECR_REGISTRY"
+                '''
+            }
+        }
+
+        // Stage 8: Push Docker image to Amazon ECR
+        stage('Push Image to ECR') {
+            steps {
+                echo 'Pushing DataForge image to Amazon ECR...'
+
+                sh '''
+                    docker tag dataforge-airflow:${BUILD_NUMBER} \
+                        "$ECR_REGISTRY/$ECR_REPOSITORY:${BUILD_NUMBER}"
+
+                    docker push \
+                        "$ECR_REGISTRY/$ECR_REPOSITORY:${BUILD_NUMBER}"
+                '''
+            }
+        }
+
+        // Stage 9: Pipeline success
         stage('Success') {
             steps {
-                echo 'DataForge CI pipeline executed successfully!'
+                echo 'DataForge CI/CD pipeline executed successfully!'
             }
         }
     }
@@ -87,6 +126,10 @@ pipeline {
 
         failure {
             echo 'BUILD FAILED! Check console logs.'
+        }
+
+        always {
+            echo 'DataForge pipeline execution completed.'
         }
     }
 }
