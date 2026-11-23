@@ -57,7 +57,20 @@ pipeline {
             }
         }
 
-        // Stage 6: Pipeline success
+        // Stage 6: Build DataForge Airflow Docker image
+        stage('Build DataForge Docker Image') {
+            steps {
+                echo 'Building DataForge Airflow Docker image...'
+
+                sh '''
+                    docker build \
+                        -t dataforge-airflow:${BUILD_NUMBER} \
+                        -f docker/airflow/Dockerfile .
+                '''
+            }
+        }
+
+        // Stage 7: Pipeline success
         stage('Success') {
             steps {
                 echo 'DataForge CI pipeline executed successfully!'
