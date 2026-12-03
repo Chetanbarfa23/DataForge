@@ -1,27 +1,9 @@
 # DataForge --- Enterprise-Grade Data Engineering & Lakehouse Platform
 
-```{=html}
-<p align="center">
-```
-`<strong>`{=html}Batch data engineering and event-stream processing with
-Apache Airflow, Apache Spark, Kafka, AWS, CI/CD, and
-monitoring.`</strong>`{=html}
-```{=html}
-</p>
-```
-```{=html}
-<p align="center">
-```
-`<img alt="Python" src="https://img.shields.io/badge/Python-3.12%2B-blue">`{=html}
-`<img alt="Apache Airflow" src="https://img.shields.io/badge/Apache%20Airflow-3.1.0-017CEE">`{=html}
-`<img alt="Apache Spark" src="https://img.shields.io/badge/Apache%20Spark-4.2.0-E25A1C">`{=html}
-`<img alt="Apache Kafka" src="https://img.shields.io/badge/Apache%20Kafka-3.9.0-231F20">`{=html}
-`<img alt="AWS" src="https://img.shields.io/badge/AWS-S3%20%7C%20ECR%20%7C%20IAM-FF9900">`{=html}
-`<img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED">`{=html}
-`<img alt="CI/CD" src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20%7C%20Jenkins-success">`{=html}
-```{=html}
-</p>
-```
+> Batch data engineering and event-stream processing with Apache Airflow, Apache Spark, Kafka, AWS, CI/CD, and monitoring.
+
+![Python](https://img.shields.io/badge/Python-3.12%2B-blue) ![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-3.1.0-017CEE) ![Apache Spark](https://img.shields.io/badge/Apache%20Spark-4.2.0-E25A1C) ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-3.9.0-231F20) ![AWS](https://img.shields.io/badge/AWS-S3%20%7C%20ECR%20%7C%20IAM-FF9900) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20%7C%20Jenkins-success)
+
 **DataForge** is an end-to-end data engineering project demonstrating
 batch ingestion, lakehouse-style processing, event streaming, analytics,
 search, orchestration, infrastructure as code, CI/CD, and monitoring.
@@ -268,21 +250,21 @@ logging in the project code.
 
   Gold              Overall metrics,  Parquet           Support business
                     category metrics,                   analytics
-                    and low-stock
-                    products
+                    and low-stock                       
+                    products                            
 
   Streaming Bronze  Product-view      Parquet           Persist streaming
                     events consumed                     events
-                    from Kafka
+                    from Kafka                          
 
   Streaming Silver  Validated and     Parquet           Store cleaned
                     deduplicated                        streaming records
-                    product-view
-                    events
+                    product-view                        
+                    events                              
 
   Streaming Gold    Product-level     Parquet           Store event-time
                     window                              analytics
-                    aggregations
+                    aggregations                        
   -----------------------------------------------------------------------
 
 ### Gold datasets
@@ -341,28 +323,28 @@ validation.
   File                            Input             Processing        Output
   ------------------------------- ----------------- ----------------- ------------------------------------
   `product_streaming.py`          Kafka `products`  Parse event JSON  S3 `streaming/products/`
-                                                    and filter
-                                                    missing event IDs
+                                                    and filter        
+                                                    missing event IDs 
 
   `product_silver_stream.py`      Kafka `products`  Validate fields,  S3 `streaming/silver_products/`
-                                                    parse timestamps,
-                                                    apply watermark,
-                                                    deduplicate event
-                                                    IDs
+                                                    parse timestamps, 
+                                                    apply watermark,  
+                                                    deduplicate event 
+                                                    IDs               
 
   `product_window_analytics.py`   Kafka `products`  Validate events   S3
                                                     and aggregate     `streaming/gold_window_analytics/`
-                                                    product views and
-                                                    average prices in
-                                                    one-minute
-                                                    event-time
-                                                    windows
+                                                    product views and 
+                                                    average prices in 
+                                                    one-minute        
+                                                    event-time        
+                                                    windows           
 
   `product_elasticsearch.py`      Kafka `products`  Parse events and  Elasticsearch
                                                     index them        `dataforge_product_events`
-                                                    through
-                                                    Elasticsearch
-                                                    bulk helpers
+                                                    through           
+                                                    Elasticsearch     
+                                                    bulk helpers      
   --------------------------------------------------------------------------------------------------------
 
 The streaming applications use checkpoint locations to record Spark
@@ -523,12 +505,12 @@ The repository includes these workflows:
   Workflow                Purpose                 Latest observed result
   ----------------------- ----------------------- -----------------------
   DataForge CI            Application checks,     Run #34 --- successful
-                          tests, and project
-                          validation
+                          tests, and project      
+                          validation              
 
   DataForge Terraform CI  Terraform formatting,   Run #16 --- successful
-                          initialization, and
-                          validation
+                          initialization, and     
+                          validation              
 
   AWS OIDC Authentication Verify GitHub Actions   Run #3 --- successful
   Test                    AWS role authentication in an earlier
@@ -617,7 +599,7 @@ are point-in-time evidence, not performance guarantees.
                                                                              checked
 
   AWS identity            `aws sts get-caller-identity --profile datafrog`   Successful
-                          inside Jenkins
+                          inside Jenkins                                     
 
   ECR                     `dataforge-airflow` repository                     Repository exists;
                                                                              image tags visible
@@ -910,11 +892,4 @@ B.Tech --- Electronics and Telecommunication Engineering
 -   Project: [DataForge
     Repository](https://github.com/Chetanbarfa23/DataForge)
 
-```{=html}
-<p align="center">
-```
-`<strong>`{=html}DataForge --- From raw events to analytics-ready
-data.`</strong>`{=html}
-```{=html}
-</p>
-```
+**DataForge — From raw events to analytics-ready data.**
