@@ -30,31 +30,51 @@ jobs:
         working-directory: infra/terraform/environments/dev
 
     steps:
+      # Checkout Repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # AWS OIDC Authentication
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
           role-to-assume: arn:aws:iam::868335351942:role/dataforge-github-actions
           aws-region: ap-southeast-2
 
+      # Setup Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.15.5
           terraform_wrapper: false
 
+      # Terraform Formatting
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
 
+      # Terraform Initialization
       - name: Terraform Initialize
         run: terraform init -input=false
 
+      # Terraform Validation
       - name: Terraform Validate
         run: terraform validate
 
+      # Terraform Plan
       - name: Terraform Plan
-        run: terraform plan -input=false -no-color  
+        id: plan
+        run: terraform plan -input=false -no-color
+        continue-on-error: true
 
+      # Report Terraform Plan Result
+      - name: Report Terraform Plan Status
+        if: steps.plan.outcome == 'failure'
+        run: |
+          echo "Terraform plan failed."
+          echo "Review the Terraform Plan logs above."
+          exit 1
 
+      # Success Message
+      - name: Terraform CI Success
+        if: success()
+        run: echo "DataForge Terraform CI completed successfully."
