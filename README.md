@@ -1,83 +1,108 @@
-# DataForge --- Enterprise-Grade Data Engineering & Lakehouse Platform
+# DataForge — Enterprise Data Engineering & Lakehouse Platform
 
-> Batch data engineering and event-stream processing with Apache Airflow, Apache Spark, Kafka, AWS, CI/CD, and monitoring.
+<p align="center">
+  <strong>Batch and streaming data pipelines built with Apache Airflow, Apache Spark, Kafka, Amazon S3, Elasticsearch, and DevOps automation.</strong>
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.12%2B-blue) ![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-3.1.0-017CEE) ![Apache Spark](https://img.shields.io/badge/Apache%20Spark-4.2.0-E25A1C) ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-3.9.0-231F20) ![AWS](https://img.shields.io/badge/AWS-S3%20%7C%20ECR%20%7C%20IAM-FF9900) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20%7C%20Jenkins-success)
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Apache Airflow" src="https://img.shields.io/badge/Apache%20Airflow-3.1.0-017CEE?logo=apacheairflow&logoColor=white">
+  <img alt="Apache Spark" src="https://img.shields.io/badge/Apache%20Spark-4.2.0-E25A1C?logo=apachespark&logoColor=white">
+  <img alt="Apache Kafka" src="https://img.shields.io/badge/Apache%20Kafka-3.9.0-231F20?logo=apachekafka&logoColor=white">
+  <img alt="AWS" src="https://img.shields.io/badge/AWS-S3%20%7C%20ECR%20%7C%20IAM-FF9900?logo=amazonaws&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
+  <img alt="CI/CD" src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20%7C%20Jenkins-success">
+</p>
 
-**DataForge** is an end-to-end data engineering project demonstrating
-batch ingestion, lakehouse-style processing, event streaming, analytics,
-search, orchestration, infrastructure as code, CI/CD, and monitoring.
+DataForge is an end-to-end data engineering project that demonstrates batch ingestion, lakehouse-style data processing, event streaming, analytics, search, workflow orchestration, infrastructure as code, CI/CD, and observability.
 
-The batch pipeline ingests product data from the DummyJSON Products API,
-validates records, transforms them with PySpark, and stores Bronze,
-Silver, and Gold datasets in Amazon S3. Separate streaming applications
-use Kafka and Spark Structured Streaming to process synthetic
-product-view events. Airflow coordinates configured workflows, while
-Elasticsearch, Jenkins, GitHub Actions, Prometheus, Grafana, Docker, and
-Terraform demonstrate the wider platform engineering workflow.
+The batch pipeline ingests product records from the [DummyJSON Products API](https://dummyjson.com/docs/products), validates them, transforms them with PySpark, and stores Bronze, Silver, and Gold datasets in Amazon S3. Separate Kafka and Spark Structured Streaming applications process synthetic product-view events. Airflow coordinates the configured batch and S3 analytics workflows. Elasticsearch provides searchable analytics and event indexing, while Jenkins, GitHub Actions, Terraform, Prometheus, cAdvisor, Grafana, and Docker demonstrate the platform engineering workflow.
 
-> **Deployment and cost scope:** Terraform definitions for AWS
-> resources, including retained EKS-related module code, are present in
-> the repository. An EKS cluster has **not** been provisioned. The
-> current Terraform CI workflow runs formatting, initialization, and
-> validation; it does not deploy infrastructure or run an infrastructure
-> plan. Review AWS costs and any Terraform plan carefully before
-> provisioning resources.
+> [!IMPORTANT]
+> **Deployment and cost scope:** Terraform definitions for AWS resources, including retained EKS-related module code, are present in this repository. An EKS cluster has **not** been provisioned. The current Terraform CI workflow performs formatting, initialization, and validation only; it does not deploy infrastructure or run `terraform plan`. Review AWS costs and any Terraform plan carefully before provisioning resources.
 
-## Contents
+---
 
--   [Highlights](#highlights)
--   [Architecture](#architecture)
--   [Technology Stack](#technology-stack)
--   [Batch Pipeline](#batch-pipeline)
--   [Lakehouse Data Layers](#lakehouse-data-layers)
--   [Kafka and Streaming Components](#kafka-and-streaming-components)
--   [Airflow Orchestration](#airflow-orchestration)
--   [Data Quality and Testing](#data-quality-and-testing)
--   [Elasticsearch](#elasticsearch)
--   [AWS and Terraform](#aws-and-terraform)
--   [CI/CD](#cicd)
--   [Monitoring and Alerting](#monitoring-and-alerting)
--   [Verification Evidence](#verification-evidence)
--   [Repository Layout](#repository-layout)
--   [Run Locally](#run-locally)
--   [Security and Secrets](#security-and-secrets)
--   [Cost Management](#cost-management)
--   [Scope and Limitations](#scope-and-limitations)
--   [Screenshots](#screenshots)
--   [Author](#author)
+## Table of Contents
 
-## Highlights
+- [1. Project Overview](#1-project-overview)
+- [2. Key Capabilities](#2-key-capabilities)
+- [3. Architecture](#3-architecture)
+- [4. Technology Stack](#4-technology-stack)
+- [5. Data Engineering Workflows](#5-data-engineering-workflows)
+- [6. Lakehouse Data Model](#6-lakehouse-data-model)
+- [7. Streaming Design](#7-streaming-design)
+- [8. Data Quality and Testing](#8-data-quality-and-testing)
+- [9. Search and Analytics](#9-search-and-analytics)
+- [10. AWS and Infrastructure as Code](#10-aws-and-infrastructure-as-code)
+- [11. CI/CD and Container Delivery](#11-cicd-and-container-delivery)
+- [12. Observability](#12-observability)
+- [13. Repository Structure](#13-repository-structure)
+- [14. Local Setup](#14-local-setup)
+- [15. Configuration and Security](#15-configuration-and-security)
+- [16. Cost and Deployment Notes](#16-cost-and-deployment-notes)
+- [17. Validation Evidence](#17-validation-evidence)
+- [18. Screenshots](#18-screenshots)
+- [19. Known Scope and Limitations](#19-known-scope-and-limitations)
+- [20. Author](#20-author)
 
--   Product ingestion from the [DummyJSON Products
-    API](https://dummyjson.com/docs/products).
--   Bronze, Silver, and Gold data layers using JSON and Parquet.
--   PySpark transformations, aggregations, and data-quality checks.
--   Airflow DAGs for batch ingestion and S3-based analytics workflows.
--   Kafka producer for synthetic product-view events.
--   Spark Structured Streaming applications for Kafka-to-S3 and
-    Kafka-to-Elasticsearch processing.
--   Event-time window analytics with watermarks.
--   Amazon S3 data lake storage and Elasticsearch indexing.
--   Terraform modules and environment configuration for AWS
-    infrastructure.
--   GitHub Actions for application CI, Terraform validation, and AWS
-    OIDC authentication.
--   Jenkins pipeline for tests, Docker image build, and Amazon ECR
-    publishing.
--   Prometheus, cAdvisor, and Grafana for container metrics, dashboards,
-    and alerting.
--   Docker Compose-based local development services.
+---
 
-## Architecture
+## 1. Project Overview
 
-### Batch product pipeline
+DataForge brings together a set of data engineering and platform engineering components in one repository.
 
-``` mermaid
+### Batch processing
+
+1. Fetch product records from the DummyJSON Products API.
+2. Save raw records in the Bronze layer.
+3. Validate required fields, identifiers, duplicates, and prices.
+4. Transform and clean records with PySpark.
+5. Write Silver and Gold Parquet datasets.
+6. Store the resulting data in Amazon S3.
+
+### Event-stream processing
+
+1. Generate synthetic product-view events.
+2. Publish events to the Kafka `products` topic.
+3. Run independent Spark Structured Streaming applications.
+4. Persist streaming data and analytics to configured S3 prefixes.
+5. Index selected events in Elasticsearch.
+
+### Platform engineering
+
+- Airflow DAGs coordinate the configured batch and S3 analytics workflows.
+- GitHub Actions runs application CI, Terraform validation, and an AWS OIDC authentication test.
+- Jenkins runs tests, builds the Airflow Docker image, authenticates with Amazon ECR, and pushes the image.
+- Terraform defines reusable AWS infrastructure modules.
+- Prometheus and cAdvisor expose metrics for Grafana dashboards and alerting.
+
+## 2. Key Capabilities
+
+| Area | Capability |
+|---|---|
+| Ingestion | Product data ingestion from a REST API |
+| Lakehouse | Bronze, Silver, and Gold data organization |
+| Processing | PySpark batch transformations and aggregations |
+| Streaming | Kafka producer and Spark Structured Streaming consumers |
+| Orchestration | Airflow batch and S3 analytics DAGs |
+| Data quality | Validation for missing IDs, duplicates, invalid prices, and empty data |
+| Search | Elasticsearch indexing for analytics and streaming events |
+| Storage | Amazon S3 JSON and Parquet datasets |
+| Infrastructure | Terraform modules for AWS resources |
+| CI/CD | GitHub Actions and Jenkins |
+| Containerization | Docker and Docker Compose |
+| Observability | Prometheus, cAdvisor, and Grafana |
+
+## 3. Architecture
+
+### 3.1 Batch data pipeline
+
+```mermaid
 flowchart TD
     A[DummyJSON Products API] --> B[Python Ingestion]
     B --> C[Bronze: Raw JSON]
-    C --> D[Airflow DAG]
+    C --> D[Airflow Batch DAG]
     D --> E[Data Quality Checks]
     E --> F[PySpark Silver Transformation]
     F --> G[Silver: Parquet]
@@ -87,13 +112,11 @@ flowchart TD
     I --> J
 ```
 
-### Kafka streaming applications
+### 3.2 Kafka streaming applications
 
-The repository contains separate streaming applications. They are
-independent consumers of the Kafka `products` topic, each with its own
-processing purpose and checkpoint path.
+The streaming applications are independent consumers of the Kafka `products` topic. Each application has a separate processing purpose and checkpoint location.
 
-``` mermaid
+```mermaid
 flowchart TD
     A[Python Product Event Producer] --> B[Kafka: products topic]
     B --> C[product_streaming.py]
@@ -106,18 +129,13 @@ flowchart TD
     I --> J[Elasticsearch: dataforge_product_events]
 ```
 
-The direct Kafka-to-Silver, Kafka-to-Gold-window, and
-Kafka-to-Elasticsearch jobs are separate from one another. They are
-long-running applications and are not automatically launched merely
-because an Airflow DAG is triggered.
+The direct Kafka-to-S3 and Kafka-to-Elasticsearch jobs are separate long-running applications. Triggering an Airflow DAG does not automatically launch or supervise these continuous consumers.
 
-### Airflow S3 analytics workflow
+### 3.3 Airflow S3 analytics workflow
 
-The `dataforge_streaming_analytics` DAG performs finite transformations
-on streaming data already stored in S3. It is not the same process as
-the continuous Kafka consumers.
+The `dataforge_streaming_analytics` DAG is a finite workflow that processes streaming data already written to S3. It is separate from the continuous Kafka consumers.
 
-``` mermaid
+```mermaid
 flowchart TD
     A[S3 Streaming Bronze] --> B[product_silver.py]
     B --> C[S3 Streaming Silver]
@@ -128,9 +146,9 @@ flowchart TD
     G --> H[Elasticsearch]
 ```
 
-### Platform engineering
+### 3.4 Platform engineering workflow
 
-``` mermaid
+```mermaid
 flowchart LR
     A[GitHub Repository] --> B[GitHub Actions]
     A --> C[Jenkins]
@@ -145,142 +163,77 @@ flowchart LR
     I --> M[Grafana]
 ```
 
-## Technology Stack
+## 4. Technology Stack
 
-  -----------------------------------------------------------------------
-  Area                    Technologies            Responsibility
-  ----------------------- ----------------------- -----------------------
-  Language                Python                  Ingestion, connectors,
-                                                  validation, and
-                                                  orchestration code
+| Category | Technologies | Responsibility |
+|---|---|---|
+| Language | Python | Ingestion, connectors, validation, and orchestration code |
+| API source | DummyJSON Products API | Demonstration product data source |
+| Processing | Apache Spark, PySpark | Cleaning, transformation, aggregation, and streaming |
+| Orchestration | Apache Airflow | Scheduling and coordinating configured workflows |
+| Messaging | Apache Kafka | Product-view event stream |
+| Storage | Amazon S3 | Bronze, Silver, Gold, and streaming datasets |
+| Data formats | JSON, Parquet | Raw and columnar data storage |
+| Search | Elasticsearch | Indexing and querying product analytics and events |
+| Containers | Docker, Docker Compose | Local services and repeatable development environment |
+| Infrastructure as Code | Terraform | AWS resource definitions and reusable modules |
+| CI/CD | GitHub Actions, Jenkins | Automated checks, Docker build, and ECR publishing |
+| Monitoring | Prometheus, cAdvisor, Grafana | Metrics, dashboards, and alerting |
+| Testing | pytest | Automated tests |
+| Identity | AWS IAM, GitHub OIDC | Controlled AWS access for automation |
 
-  API source              DummyJSON Products API  Demonstration product
-                                                  data source
+## 5. Data Engineering Workflows
 
-  Processing              Apache Spark, PySpark   Cleaning,
-                                                  transformation,
-                                                  aggregation, and
-                                                  streaming
+### 5.1 Batch ingestion DAG
 
-  Orchestration           Apache Airflow          Scheduling and
-                                                  coordinating configured
-                                                  workflows
+The Airflow DAG `dataforge_product_ingestion` contains six sequential tasks.
 
-  Messaging               Apache Kafka            Product-view event
-                                                  stream
+| Order | Task | Responsibility |
+|---:|---|---|
+| 1 | `ingest_products` | Fetch product records and write raw JSON to Bronze |
+| 2 | `validate_product_data` | Validate required fields, identifiers, duplicates, and prices |
+| 3 | `transform_silver` | Clean and transform records using PySpark |
+| 4 | `upload_silver_to_s3` | Upload Silver Parquet output to Amazon S3 |
+| 5 | `transform_gold` | Generate analytics-ready datasets |
+| 6 | `upload_gold_to_s3` | Upload Gold datasets to Amazon S3 |
 
-  Storage                 Amazon S3               Bronze, Silver, Gold,
-                                                  and streaming datasets
+The DAG is configured with a daily schedule, retries, and failure logging in the project code.
 
-  Data formats            JSON, Parquet           Raw and columnar data
-                                                  storage
+### 5.2 S3 streaming analytics DAG
 
-  Search                  Elasticsearch           Indexing and querying
-                                                  product
-                                                  analytics/events
+The `dataforge_streaming_analytics` DAG contains four finite tasks:
 
-  Containers              Docker, Docker Compose  Local services and
-                                                  repeatable development
-                                                  environment
+| Order | Task | Responsibility |
+|---:|---|---|
+| 1 | `silver_transformation` | Run `product_silver.py` against the S3 streaming Bronze prefix |
+| 2 | `gold_transformation` | Run `product_gold.py` against S3 streaming Silver data |
+| 3 | `validate_gold_output` | Check for Gold Parquet objects in S3 |
+| 4 | `upload_to_elasticsearch` | Run the Gold-to-Elasticsearch connector |
 
-  Infrastructure as Code  Terraform               AWS resource
-                                                  definitions and
-                                                  reusable modules
+This DAG currently has `schedule=None`, so it is triggered manually. It processes data already present in S3; it does not start or supervise the continuous Kafka producer or Spark Structured Streaming applications.
 
-  CI/CD                   GitHub Actions, Jenkins Automated checks,
-                                                  Docker build, and ECR
-                                                  publishing
+## 6. Lakehouse Data Model
 
-  Monitoring              Prometheus, cAdvisor,   Metrics, dashboards,
-                          Grafana                 and alerting
-
-  Testing                 pytest                  Automated tests
-
-  Identity                AWS IAM, GitHub OIDC    Controlled AWS access
-                                                  for automation
-  -----------------------------------------------------------------------
-
-## Batch Pipeline
-
-The Airflow DAG `dataforge_product_ingestion` contains six sequential
-tasks:
-
-  ----------------------------------------------------------------------------
-                         Order Task                      Description
-  ---------------------------- ------------------------- ---------------------
-                             1 `ingest_products`         Fetch product records
-                                                         from the API and
-                                                         write raw JSON to
-                                                         Bronze.
-
-                             2 `validate_product_data`   Validate required
-                                                         fields, identifiers,
-                                                         duplicates, and
-                                                         prices.
-
-                             3 `transform_silver`        Clean and transform
-                                                         records using
-                                                         PySpark.
-
-                             4 `upload_silver_to_s3`     Upload Silver Parquet
-                                                         output to Amazon S3.
-
-                             5 `transform_gold`          Generate
-                                                         analytics-ready
-                                                         datasets.
-
-                             6 `upload_gold_to_s3`       Upload Gold datasets
-                                                         to Amazon S3.
-  ----------------------------------------------------------------------------
-
-The DAG is configured with a daily schedule, retries, and failure
-logging in the project code.
-
-## Lakehouse Data Layers
-
-  -----------------------------------------------------------------------
-  Layer             Contents          Format            Purpose
-  ----------------- ----------------- ----------------- -----------------
-  Bronze            Original product  JSON              Preserve ingested
-                    API responses                       source data
-
-  Silver            Cleaned and       Parquet           Provide
-                    deduplicated                        consistent data
-                    product records                     for analytics
-
-  Gold              Overall metrics,  Parquet           Support business
-                    category metrics,                   analytics
-                    and low-stock                       
-                    products                            
-
-  Streaming Bronze  Product-view      Parquet           Persist streaming
-                    events consumed                     events
-                    from Kafka                          
-
-  Streaming Silver  Validated and     Parquet           Store cleaned
-                    deduplicated                        streaming records
-                    product-view                        
-                    events                              
-
-  Streaming Gold    Product-level     Parquet           Store event-time
-                    window                              analytics
-                    aggregations                        
-  -----------------------------------------------------------------------
+| Layer | Contents | Format | Purpose |
+|---|---|---|---|
+| Bronze | Original product API responses | JSON | Preserve ingested source data |
+| Silver | Cleaned and deduplicated product records | Parquet | Provide consistent data for analytics |
+| Gold | Overall metrics, category metrics, and low-stock products | Parquet | Support business analytics |
+| Streaming Bronze | Product-view events consumed from Kafka | Parquet | Persist streaming events |
+| Streaming Silver | Validated and deduplicated product-view events | Parquet | Store cleaned streaming records |
+| Streaming Gold | Product-level window aggregations | Parquet | Store event-time analytics |
 
 ### Gold datasets
 
--   **`overall_metrics`** --- overall product statistics, including
-    configured product-count, price, rating, and stock metrics.
--   **`category_metrics`** --- product statistics grouped by category.
--   **`low_stock_products`** --- products with stock below the
-    configured threshold of 10.
+- **`overall_metrics`** — overall product statistics, including configured product-count, price, rating, and stock metrics.
+- **`category_metrics`** — product statistics grouped by category.
+- **`low_stock_products`** — products with stock below the configured threshold of 10.
 
-The S3 bucket used during project validation was
-`dataforge-bronze-chetan-2026` in `ap-southeast-2`.
+The S3 bucket used during project validation was `dataforge-bronze-chetan-2026` in `ap-southeast-2`.
 
 Example logical prefixes:
 
-``` text
+```text
 bronze/
 silver/
 gold/
@@ -289,9 +242,9 @@ athena-results/
 terraform/
 ```
 
-Streaming prefixes include:
+Streaming prefixes:
 
-``` text
+```text
 streaming/products/
 streaming/silver_products/
 streaming/gold_products/
@@ -299,123 +252,55 @@ streaming/gold_window_analytics/
 streaming/checkpoints/
 ```
 
-## Kafka and Streaming Components
+## 7. Streaming Design
 
-The project includes a Kafka-based product-view event generator and
-several Spark Structured Streaming applications.
-
-### Event producer
+### 7.1 Event producer
 
 `src/streaming/product_producer.py`:
 
--   Generates synthetic product-view events.
--   Adds an event ID, event type, product ID, product name, price, and
-    UTC event timestamp.
--   Publishes events to the Kafka `products` topic.
--   Waits between events to simulate a continuous event source.
+- Generates synthetic product-view events.
+- Adds an event ID, event type, product ID, product name, price, and UTC event timestamp.
+- Publishes events to the Kafka `products` topic.
+- Waits between events to simulate a continuous event source.
 
-The local Kafka topic was configured with three partitions during
-validation.
+The local Kafka topic was configured with three partitions during validation.
 
-### Streaming applications
+### 7.2 Streaming applications
 
-  --------------------------------------------------------------------------------------------------------
-  File                            Input             Processing        Output
-  ------------------------------- ----------------- ----------------- ------------------------------------
-  `product_streaming.py`          Kafka `products`  Parse event JSON  S3 `streaming/products/`
-                                                    and filter        
-                                                    missing event IDs 
+| Application | Input | Processing | Output |
+|---|---|---|---|
+| `product_streaming.py` | Kafka `products` | Parse event JSON and filter missing event IDs | S3 `streaming/products/` |
+| `product_silver_stream.py` | Kafka `products` | Validate fields, parse timestamps, apply watermark, and deduplicate event IDs | S3 `streaming/silver_products/` |
+| `product_window_analytics.py` | Kafka `products` | Validate events and aggregate product views and average prices in one-minute event-time windows | S3 `streaming/gold_window_analytics/` |
+| `product_elasticsearch.py` | Kafka `products` | Parse events and index them through Elasticsearch bulk helpers | Elasticsearch `dataforge_product_events` |
 
-  `product_silver_stream.py`      Kafka `products`  Validate fields,  S3 `streaming/silver_products/`
-                                                    parse timestamps, 
-                                                    apply watermark,  
-                                                    deduplicate event 
-                                                    IDs               
+The streaming applications use checkpoint locations to record Spark Structured Streaming progress and support recovery. Keep each application's checkpoint path stable between restarts. Do not delete checkpoints casually: depending on configured starting offsets, doing so can cause previously processed Kafka data to be read again.
 
-  `product_window_analytics.py`   Kafka `products`  Validate events   S3
-                                                    and aggregate     `streaming/gold_window_analytics/`
-                                                    product views and 
-                                                    average prices in 
-                                                    one-minute        
-                                                    event-time        
-                                                    windows           
+> Product-view events are synthetic demonstration events, not live customer activity.
 
-  `product_elasticsearch.py`      Kafka `products`  Parse events and  Elasticsearch
-                                                    index them        `dataforge_product_events`
-                                                    through           
-                                                    Elasticsearch     
-                                                    bulk helpers      
-  --------------------------------------------------------------------------------------------------------
-
-The streaming applications use checkpoint locations to record Spark
-Structured Streaming progress and support recovery. Keep each
-application's checkpoint path stable between restarts. Do not delete
-checkpoints casually: doing so can cause previously processed Kafka data
-to be read again, depending on the configured starting offsets.
-
-**The product-view events are synthetic demonstration events, not live
-customer activity.**
-
-## Airflow Orchestration
-
-Airflow provides the workflow interface and coordinates the configured
-batch and S3-based analytics tasks.
-
-Local Airflow UI: `http://localhost:8080`
-
-DAGs:
-
--   `dataforge_product_ingestion`
--   `dataforge_streaming_analytics`
-
-The batch DAG contains six tasks and uses a daily schedule. The
-streaming analytics DAG contains four finite tasks:
-
-1.  `silver_transformation` --- runs `product_silver.py` against the S3
-    streaming Bronze prefix.
-2.  `gold_transformation` --- runs `product_gold.py` against S3
-    streaming Silver data.
-3.  `validate_gold_output` --- checks for Gold Parquet objects in S3.
-4.  `upload_to_elasticsearch` --- runs the Gold-to-Elasticsearch
-    connector.
-
-The streaming analytics DAG currently has `schedule=None`, so it is
-triggered manually. It processes data already present in S3; it does not
-itself start or supervise the continuous Kafka producer or the
-long-running Spark Structured Streaming applications.
-
-Both DAGs were observed completing successfully in the local
-environment. The batch DAG completed all six tasks. The streaming
-analytics DAG completed all four tasks after Elasticsearch connectivity
-was restored.
-
-Airflow credentials are configured by the local Airflow setup. Use the
-credentials configured for your environment; do not assume a fixed
-password.
-
-## Data Quality and Testing
+## 8. Data Quality and Testing
 
 Validation checks include:
 
--   Empty product datasets.
--   Missing product IDs.
--   Duplicate product IDs.
--   Negative prices.
--   Non-numeric prices.
--   Boolean values incorrectly supplied as prices.
--   Invalid product records.
+- Empty product datasets.
+- Missing product IDs.
+- Duplicate product IDs.
+- Negative prices.
+- Non-numeric prices.
+- Boolean values incorrectly supplied as prices.
+- Invalid product records.
 
 Run the test suite from the repository root:
 
-``` bash
+```bash
 python -m pytest -v
 ```
 
-### Verified pytest result
+### Recorded pytest evidence
 
 A Jenkins run collected and passed 10 tests:
 
-``` text
+```text
 tests/test_product_api.py::test_fetch_products_success PASSED
 tests/test_product_api.py::test_fetch_products_rejects_missing_id PASSED
 tests/test_product_api.py::test_save_raw_products PASSED
@@ -430,466 +315,383 @@ tests/test_quality_checks.py::test_boolean_price PASSED
 ============================== 10 passed in 0.06s ==============================
 ```
 
-This is a recorded test result from a development run, not a guarantee
-that every future environment will produce identical results.
+This is a recorded development result, not a guarantee that every future environment will produce identical results.
 
-## Elasticsearch
+## 9. Search and Analytics
 
-Elasticsearch is used for searchable product analytics and streaming
-events.
+Elasticsearch is used for searchable product analytics and streaming events.
 
 Two indexing paths are present:
 
--   The Airflow analytics workflow invokes
-    `src/connectors/gold_to_elasticsearch.py` to upload Gold analytics
-    documents.
--   The direct Kafka streaming application `product_elasticsearch.py`
-    indexes product events in `dataforge_product_events`.
+1. The Airflow analytics workflow invokes `src/connectors/gold_to_elasticsearch.py` to upload Gold analytics documents.
+2. The direct Kafka streaming application `product_elasticsearch.py` indexes product events in `dataforge_product_events`.
 
-The `dataforge_product_analytics` index was observed containing **927
-documents** during an earlier development verification. This is a
-point-in-time count, not a current live count.
+The `dataforge_product_analytics` index was observed containing **927 documents** during an earlier development verification. This is a point-in-time count, not a current live count.
 
 Local Elasticsearch was verified at `http://localhost:9200`.
 
-## AWS and Terraform
+## 10. AWS and Infrastructure as Code
 
-### AWS services
+### 10.1 AWS services
 
-  -----------------------------------------------------------------------
-  Service                             Project use
-  ----------------------------------- -----------------------------------
-  Amazon S3                           Data lake storage
+| Service | Project use |
+|---|---|
+| Amazon S3 | Data lake storage |
+| Amazon ECR | Store the DataForge Airflow Docker image |
+| AWS IAM | Roles and permissions |
+| AWS OIDC federation | Allow GitHub Actions to obtain AWS credentials without storing long-lived AWS keys in GitHub |
 
-  Amazon ECR                          Store the DataForge Airflow Docker
-                                      image
+### 10.2 Terraform structure and validation
 
-  AWS IAM                             Roles and permissions
-
-  AWS OIDC federation                 Allow GitHub Actions to obtain AWS
-                                      credentials without storing
-                                      long-lived AWS keys in GitHub
-  -----------------------------------------------------------------------
-
-### Terraform structure and validation
-
-Terraform configuration is organized into reusable modules and a
-development environment. The repository includes definitions for AWS
-resources such as S3, IAM, ECR, VPC, and retained EKS-related
-configuration.
+Terraform configuration is organized into reusable modules and a development environment. The repository includes definitions for AWS resources such as S3, IAM, ECR, VPC, and retained EKS-related configuration.
 
 The current Terraform GitHub Actions workflow runs:
 
-``` bash
+```bash
 terraform fmt -check -recursive
 terraform init -input=false
 terraform validate
 ```
 
-The latest observed GitHub Actions result for **DataForge Terraform CI
-was run #16 --- successful**. This workflow validates configuration; it
-does not run `terraform plan` or `terraform apply`.
+The Terraform CI workflow validates configuration only. It does not run `terraform plan` or `terraform apply`.
 
-The EKS configuration remains in the repository, but **an EKS cluster
-was not deployed** for this demonstration to control cloud costs. VPC
-and other resource definitions must not be interpreted as deployed
-resources merely because they exist in Terraform code.
+The EKS configuration remains in the repository, but an EKS cluster was not deployed for this demonstration to control cloud costs. VPC and other resource definitions must not be interpreted as deployed resources merely because they exist in Terraform code.
 
-## CI/CD
+## 11. CI/CD and Container Delivery
 
-### GitHub Actions
+### 11.1 GitHub Actions
 
 The repository includes these workflows:
 
-  -----------------------------------------------------------------------
-  Workflow                Purpose                 Latest observed result
-  ----------------------- ----------------------- -----------------------
-  DataForge CI            Application checks,     Run #34 --- successful
-                          tests, and project      
-                          validation              
+| Workflow | Purpose | Recorded result |
+|---|---|---|
+| DataForge CI | Application checks, tests, and Airflow DAG validation | Run #36 — successful |
+| DataForge Terraform CI | Terraform formatting, initialization, and validation | Run #16 — successful |
+| AWS OIDC Authentication Test | Verify GitHub Actions AWS role authentication | Run #3 — successful in an earlier verification |
 
-  DataForge Terraform CI  Terraform formatting,   Run #16 --- successful
-                          initialization, and     
-                          validation              
+[View GitHub Actions runs](https://github.com/Chetanbarfa23/DataForge/actions)
 
-  AWS OIDC Authentication Verify GitHub Actions   Run #3 --- successful
-  Test                    AWS role authentication in an earlier
-                                                  verification
-  -----------------------------------------------------------------------
+Run numbers describe observed development evidence and may change as new commits are pushed.
 
-[View GitHub Actions
-runs](https://github.com/Chetanbarfa23/DataForge/actions)
-
-These run numbers describe the results observed during project
-completion. GitHub Actions status may change as new commits are pushed.
-
-### Jenkins
+### 11.2 Jenkins pipeline
 
 The Jenkins pipeline includes:
 
-1.  Checkout source code from GitHub.
-2.  Check Python, Git, Docker, and AWS CLI.
-3.  Create a Python virtual environment and install dependencies.
-4.  Run pytest.
-5.  Verify Docker access.
-6.  Build the DataForge Airflow Docker image.
-7.  Authenticate with Amazon ECR.
-8.  Push the image to ECR.
-9.  Report pipeline status.
+1. Checkout source code from GitHub.
+2. Check Python, Git, Docker, and AWS CLI.
+3. Create a Python virtual environment and install dependencies.
+4. Run pytest.
+5. Verify Docker access.
+6. Build the DataForge Airflow Docker image.
+7. Authenticate with Amazon ECR.
+8. Push the image to ECR.
+9. Report pipeline status.
 
 Local Jenkins UI: `http://localhost:8082`
 
-A successful Jenkins run passed the tests and Docker build, then
-completed ECR authentication and image publishing. An earlier run failed
-because the `datafrog` AWS profile was unavailable inside the Jenkins
-container; the profile mount/configuration was corrected and
-subsequently verified.
+A successful Jenkins run passed tests and the Docker build, then completed ECR authentication and image publishing. An earlier run failed because the `datafrog` AWS profile was unavailable inside the Jenkins container; the profile mount/configuration was corrected and subsequently verified.
 
 ECR repository:
 
-``` text
+```text
 dataforge-airflow
 ```
 
-The ECR repository was observed containing pushed image tags, including
-tag `18`, during project verification.
+The ECR repository was observed containing pushed image tags, including tag `18`, during project verification.
 
-## Monitoring and Alerting
+## 12. Observability
 
-  Component    Purpose                      Local URL
-  ------------ ---------------------------- -------------------------
-  Prometheus   Scrape and store metrics     `http://localhost:9090`
-  cAdvisor     Expose container metrics     `http://localhost:8081`
-  Grafana      Dashboards and alert rules   `http://localhost:3000`
+| Component | Responsibility | Local URL |
+|---|---|---|
+| Prometheus | Scrape and store metrics | `http://localhost:9090` |
+| cAdvisor | Expose container metrics | `http://localhost:8081` |
+| Grafana | Dashboards and alert rules | `http://localhost:3000` |
 
 Prometheus scrapes itself and cAdvisor.
 
 ### Verified monitoring evidence
 
--   Prometheus `up` query returned `1` for Prometheus and cAdvisor
-    during validation.
--   cAdvisor metrics were available from its metrics endpoint.
--   Grafana dashboards were configured for container CPU, memory,
-    network, container count, and monitoring-service health.
--   High CPU and high memory alert rules were created and observed in
-    the Normal state during validation.
--   A Grafana email test alert was delivered successfully.
+- Prometheus `up` query returned `1` for Prometheus and cAdvisor during validation.
+- cAdvisor metrics were available from its metrics endpoint.
+- Grafana dashboards were configured for container CPU, memory, network, container count, and monitoring-service health.
+- High CPU and high memory alert rules were created and observed in the Normal state during validation.
+- A Grafana email test alert was delivered successfully.
 
-Docker Desktop cAdvisor metrics represent the Docker Linux environment
-and containers; they are not a complete hardware-level view of the
-physical Mac.
+Docker Desktop cAdvisor metrics represent the Docker Linux environment and containers; they are not a complete hardware-level view of the physical Mac.
 
-## Verification Evidence
+## 13. Repository Structure
 
-The following results were observed during development validation. They
-are point-in-time evidence, not performance guarantees.
+The following is a logical overview of the repository. Check the project tree for the exact current filenames.
 
-  --------------------------------------------------------------------------------------------------
-  Component               Evidence observed                                  Result
-  ----------------------- -------------------------------------------------- -----------------------
-  Python tests            Jenkins pytest run                                 10 passed
-
-  Batch Airflow DAG       Six task instances                                 All successful
-
-  Streaming analytics DAG Four task instances                                All successful after
-                                                                             Elasticsearch was
-                                                                             available
-
-  Elasticsearch           `dataforge_product_analytics/_count`               927 documents at time
-                                                                             checked
-
-  AWS identity            `aws sts get-caller-identity --profile datafrog`   Successful
-                          inside Jenkins                                     
-
-  ECR                     `dataforge-airflow` repository                     Repository exists;
-                                                                             image tags visible
-
-  Terraform formatting    `terraform fmt -check -recursive`                  Passed
-
-  Terraform validation    `terraform validate`                               Valid configuration
-
-  GitHub OIDC             Authentication test run #3                         Successful
-
-  Terraform CI            Workflow run #16                                   Successful
-
-  DataForge CI            Workflow run #34                                   Successful
-
-  Prometheus              `up` query for Prometheus and cAdvisor             Both returned 1
-
-  Grafana alerting        Alert rules and email test                         Configured; test email
-                                                                             delivered
-  --------------------------------------------------------------------------------------------------
-
-## Repository Layout
-
-This is a logical overview of the repository; check the project tree for
-exact current filenames.
-
-``` text
+```text
 DataForge/
 ├── .github/
-│   └── workflows/              # GitHub Actions workflows
-├── dags/                       # Airflow DAG definitions
+│   └── workflows/                 # GitHub Actions workflows
+├── dags/                          # Airflow DAG definitions
+├── docs/
+│   └── screenshots/               # Project execution evidence
 ├── docker/
-│   ├── airflow/                # Airflow image configuration
-│   ├── jenkins/                # Jenkins image configuration
-│   └── monitoring/             # Prometheus configuration
+│   ├── airflow/                   # Airflow image configuration
+│   ├── jenkins/                   # Jenkins image configuration
+│   └── monitoring/                # Prometheus configuration
 ├── infra/
-│   └── terraform/              # Terraform environments and modules
+│   └── terraform/                 # Terraform environments and modules
+├── scripts/                       # Project utility and launcher scripts
 ├── src/
-│   ├── connectors/             # API, S3, Elasticsearch connectors
-│   ├── streaming/              # Kafka producers and streaming jobs
-│   └── transformations/        # Quality checks and Spark transforms
-├── tests/                      # pytest test suite
-├── data/                       # Local development data
+│   ├── connectors/                # API, S3, and Elasticsearch connectors
+│   ├── streaming/                 # Kafka producers and streaming jobs
+│   └── transformations/           # Quality checks and Spark transforms
+├── tests/                         # pytest test suite
+├── data/                          # Local development data, if present
 ├── docker-compose.yaml
+├── Jenkinsfile
 ├── pyproject.toml
 └── README.md
 ```
 
-## Run Locally
+## 14. Local Setup
 
-### Prerequisites
+### 14.1 Prerequisites
 
--   Git
--   Docker Desktop with Docker Compose
--   Python version compatible with `pyproject.toml`
--   Java version compatible with the configured PySpark version
--   AWS CLI and an AWS profile with the required S3 permissions, if
-    using AWS storage
+- Git
+- Docker Desktop with Docker Compose
+- Python version compatible with `pyproject.toml`
+- Java version compatible with the configured PySpark version
+- AWS CLI and an AWS profile with the required S3 permissions, if using AWS storage
 
-### 1. Clone the repository
+### 14.2 Clone the repository
 
-``` bash
+```bash
 git clone https://github.com/Chetanbarfa23/DataForge.git
 cd DataForge
 ```
 
-### 2. Create and activate a Python environment
+### 14.3 Create and activate a Python environment
 
 On macOS/Linux:
 
-``` bash
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install the project dependencies using the dependency manager and
-instructions defined by the repository's `pyproject.toml`.
+Install project dependencies using the dependency manager and instructions defined by `pyproject.toml`.
 
 Run tests:
 
-``` bash
+```bash
 python -m pytest -v
 ```
 
-### 3. Configure environment variables
+### 14.4 Configure environment variables
 
-Create a local `.env` file if required by the Compose configuration. Add
-only the variables required by the services you intend to run.
+Create a local `.env` file if required by the Compose configuration. Add only the variables required by the services you intend to run.
 
 Do not commit `.env`.
 
-### 4. Configure AWS access for S3 workflows
+### 14.5 Configure AWS access for S3 workflows
 
 Configure a local AWS CLI profile and verify the identity:
 
-``` bash
+```bash
 aws configure --profile datafrog
 aws sts get-caller-identity --profile datafrog
 ```
 
-Use the profile name expected by your code and Compose configuration, or
-update the configuration to match your profile. Ensure mounted
-credentials are readable inside the relevant container. Grant only the
-S3 permissions needed by the workflow.
+Use the profile name expected by your code and Compose configuration, or update the configuration to match your profile. Ensure mounted credentials are readable inside the relevant container. Grant only the S3 permissions needed by the workflow.
 
-### 5. Start local services
+### 14.6 Start local services
 
-``` bash
+```bash
 docker compose up -d
 docker compose ps
 ```
 
-### 6. Open service interfaces
+### 14.7 Open service interfaces
 
--   Airflow: `http://localhost:8080`
--   Jenkins: `http://localhost:8082`
--   Prometheus: `http://localhost:9090`
--   Grafana: `http://localhost:3000`
--   cAdvisor: `http://localhost:8081`
+- Airflow: `http://localhost:8080`
+- Jenkins: `http://localhost:8082`
+- Prometheus: `http://localhost:9090`
+- Grafana: `http://localhost:3000`
+- cAdvisor: `http://localhost:8081`
 
-Elasticsearch and Kibana are separate services in the demonstrated
-development setup and may need to be started using their own Compose
-configuration or existing local containers.
+Elasticsearch and Kibana are separate services in the demonstrated development setup and may need to be started using their own Compose configuration or existing local containers.
 
-### 7. Trigger Airflow workflows
+### 14.8 Trigger Airflow workflows
 
-Open Airflow and trigger the required DAG:
+Open Airflow and trigger the required DAGs:
 
--   `dataforge_product_ingestion`
--   `dataforge_streaming_analytics`
+- `dataforge_product_ingestion`
+- `dataforge_streaming_analytics`
 
-The streaming analytics DAG's Elasticsearch upload task requires
-Elasticsearch to be running and reachable at the URL configured for the
-Airflow container.
+The streaming analytics DAG's Elasticsearch upload task requires Elasticsearch to be running and reachable at the URL configured for the Airflow container.
 
-### 8. Run streaming applications
+### 14.9 Run streaming applications
 
-The streaming applications are separate long-running processes. Before
-starting one, ensure Kafka is running, the `products` topic exists, AWS
-credentials are available for S3 sinks, and the required Spark Kafka/S3
-connector packages can be resolved.
+The streaming applications are separate long-running processes. Before starting one, ensure Kafka is running, the `products` topic exists, AWS credentials are available for S3 sinks, and the required Spark Kafka/S3 connector packages can be resolved.
 
-For example, from the repository root and with the project Python
-environment activated:
+For example, from the repository root and with the project Python environment activated:
 
-``` bash
+```bash
 python -m src.streaming.product_producer
 ```
 
-In a separate process, start the specific Spark streaming application
-you want to test. For example:
+In a separate process, start the specific Spark streaming application you want to test:
 
-``` bash
+```bash
 python src/streaming/product_streaming.py
 ```
 
 Other independent applications include:
 
-``` text
+```text
 src/streaming/product_silver_stream.py
 src/streaming/product_window_analytics.py
 src/streaming/product_elasticsearch.py
 ```
 
-Do not start multiple copies of the same streaming application with the
-same checkpoint path. Each application is long-running and should be
-stopped gracefully. Review its configured Kafka topic, S3 destination,
-Elasticsearch index, AWS profile, and checkpoint location before running
-it.
+Do not start multiple copies of the same streaming application with the same checkpoint path. Each application is long-running and should be stopped gracefully. Review its configured Kafka topic, S3 destination, Elasticsearch index, AWS profile, and checkpoint location before running it.
 
-### 9. Stop local Compose services
+### 14.10 Stop local Compose services
 
-``` bash
+```bash
 docker compose down
 ```
 
-This stops and removes Compose containers but retains named volumes. Use
-`docker compose down -v` only if you intentionally want to delete
-persistent volume data.
+This stops and removes Compose containers but retains named volumes. Use `docker compose down -v` only if you intentionally want to delete persistent volume data.
 
-## Security and Secrets
+## 15. Configuration and Security
 
 Never commit:
 
--   AWS access keys, secret keys, or session tokens.
--   Gmail app passwords or SMTP credentials.
--   Elasticsearch passwords or API keys.
--   Jenkins secrets or access tokens.
--   Any `.env` file containing credentials.
+- AWS access keys, secret keys, or session tokens.
+- Gmail app passwords or SMTP credentials.
+- Elasticsearch passwords or API keys.
+- Jenkins secrets or access tokens.
+- Any `.env` file containing credentials.
 
 Recommended safeguards:
 
--   Keep `.env` in `.gitignore`.
--   Prefer IAM roles and GitHub OIDC for GitHub Actions.
--   Grant only the permissions required by each workflow.
--   Mount local AWS configuration read-only into development containers
-    when required.
--   Rotate credentials exposed in logs, screenshots, source control, or
-    chat.
--   Review screenshots before publishing.
+- Keep `.env` in `.gitignore`.
+- Prefer IAM roles and GitHub OIDC for GitHub Actions.
+- Grant only the permissions required by each workflow.
+- Mount local AWS configuration read-only into development containers when required.
+- Rotate credentials exposed in logs, screenshots, source control, or chat.
+- Review screenshots before publishing.
 
-## Cost Management
+## 16. Cost and Deployment Notes
 
 AWS resources can incur charges even in a learning project.
 
--   Avoid provisioning EKS for this local demonstration.
--   Review ECR image storage and remove obsolete images when
-    appropriate.
--   Review S3 storage and remove test data only when no longer required.
--   Check AWS billing, budgets, and active resources.
--   Do not run Terraform apply without reviewing the plan and cost
-    impact.
--   Stop local containers when they are not needed.
+- Avoid provisioning EKS for this local demonstration.
+- Review ECR image storage and remove obsolete images when appropriate.
+- Review S3 storage and remove test data only when no longer required.
+- Check AWS billing, budgets, and active resources.
+- Do not run `terraform apply` without reviewing the plan and cost impact.
+- Stop local containers when they are not needed.
 
-## Scope and Limitations
+## 17. Validation Evidence
 
--   The batch source is the DummyJSON Products API, a demonstration data
-    source rather than a production commerce feed.
--   Product-view streaming events are synthetic.
--   The project demonstrates an end-to-end architecture and local
-    integration; it does not claim production-scale throughput or high
-    availability.
--   The direct Kafka streaming applications and the Airflow S3 analytics
-    DAG are separate execution paths.
--   The Airflow streaming analytics DAG is manually triggered and
-    processes data already present in S3; it does not supervise
-    continuous Kafka consumers.
--   Elasticsearch must be running and reachable for the Airflow
-    Elasticsearch upload task and the direct Elasticsearch streaming
-    application.
--   Docker Desktop cAdvisor metrics describe the Docker environment and
-    containers, not necessarily all physical host metrics.
--   Terraform configuration is validated, but EKS has intentionally not
-    been deployed. The current Terraform CI workflow does not deploy AWS
-    resources.
--   AWS costs depend on resource configuration, region, data volume, and
-    runtime.
+The following are point-in-time results observed during development validation, not performance guarantees.
 
-## Screenshots
+| Component | Evidence | Recorded result |
+|---|---|---|
+| Python tests | Jenkins pytest run | 10 passed |
+| Batch Airflow DAG | Six task instances | All successful |
+| Streaming analytics DAG | Four task instances | All successful after Elasticsearch was available |
+| Elasticsearch | `dataforge_product_analytics/_count` | 927 documents at time checked |
+| AWS identity | `aws sts get-caller-identity --profile datafrog` inside Jenkins | Successful |
+| ECR | `dataforge-airflow` repository | Repository exists; image tags visible |
+| Terraform formatting | `terraform fmt -check -recursive` | Passed |
+| Terraform validation | `terraform validate` | Valid configuration |
+| GitHub OIDC | Authentication test run #3 | Successful |
+| Terraform CI | Workflow run #16 | Successful |
+| DataForge CI | Workflow run #36 | Successful |
+| Prometheus | `up` query for Prometheus and cAdvisor | Both returned 1 |
+| Grafana alerting | Alert rules and email test | Configured; test email delivered |
 
-Add screenshots from your own environment under `docs/screenshots/`.
-Suggested evidence:
+## 18. Screenshots
 
-  ------------------------------------------------------------------------
-  Suggested filename                   Evidence
-  ------------------------------------ -----------------------------------
-  `airflow-batch-success.png`          Batch DAG with all six tasks green
+The following screenshots are stored in [`docs/screenshots/`](docs/screenshots/). They provide visual evidence of the workflows and services observed during project validation.
 
-  `airflow-streaming-success.png`      Streaming analytics DAG with all
-                                       four tasks green
+### 18.1 Airflow orchestration
 
-  `elasticsearch-document-count.png`   Elasticsearch count response
+**Batch product ingestion — six successful tasks**
 
-  `jenkins-pipeline-success.png`       Jenkins Stage View with successful
-                                       stages
-
-  `github-actions-ci.png`              Successful DataForge CI run
-
-  `github-actions-terraform.png`       Successful Terraform CI run
-
-  `github-actions-oidc.png`            Successful AWS OIDC test
-
-  `ecr-images.png`                     ECR repository with pushed image
-                                       tags
-
-  `grafana-dashboard.png`              Monitoring dashboard
-
-  `grafana-alerts.png`                 Grafana alert rules
-
-  `grafana-email-test.png`             Grafana test email, with personal
-                                       details hidden
-  ------------------------------------------------------------------------
-
-After adding a screenshot, embed it using a relative path, for example:
-
-``` markdown
 ![Airflow batch DAG](docs/screenshots/airflow-batch-success.png)
-```
 
-Review screenshots before publishing. Hide account-sensitive
-information, email addresses, identifiers, tokens, and credentials. The
-filenames above are recommendations; they do not imply that screenshots
-have already been committed.
+**Streaming analytics — four successful tasks**
 
-## Author
+![Airflow streaming analytics DAG](docs/screenshots/airflow-streaming-success.png)
 
-**Chetan Barfa**\
-B.Tech --- Electronics and Telecommunication Engineering
+### 18.2 CI/CD and infrastructure automation
 
--   GitHub: [Chetanbarfa23](https://github.com/Chetanbarfa23)
--   Project: [DataForge
-    Repository](https://github.com/Chetanbarfa23/DataForge)
+**Jenkins pipeline**
 
-**DataForge — From raw events to analytics-ready data.**
+![Jenkins pipeline](docs/screenshots/jenkins-pipeline-success.png)
+
+**GitHub Actions — application CI**
+
+![GitHub Actions CI](docs/screenshots/github-actions-ci.png)
+
+**Terraform validation**
+
+![Terraform validation](docs/screenshots/github-actions-terraform.png)
+
+**AWS OIDC authentication**
+
+![AWS OIDC authentication](docs/screenshots/github-actions-oidc.png)
+
+### 18.3 AWS storage and container registry
+
+**Amazon S3 — lakehouse data layers**
+
+![Amazon S3 data layers](docs/screenshots/s3-data-layers.png)
+
+**Amazon ECR — published container images**
+
+![Amazon ECR images](docs/screenshots/ecr-images.png)
+
+### 18.4 Search and analytics
+
+**Elasticsearch product analytics dashboard**
+
+![Elasticsearch analytics](docs/screenshots/elasticsearch-analytics.png)
+
+### 18.5 Monitoring and observability
+
+**Grafana container monitoring dashboard**
+
+![Grafana monitoring dashboard](docs/screenshots/grafana-dashboard.png)
+
+**Grafana notification configuration**
+
+![Grafana notification configuration](docs/screenshots/grafana-notification-config-redacted.png)
+
+**Prometheus target health — Prometheus and cAdvisor UP**
+
+![Prometheus targets](docs/screenshots/prometheus-targets.png)
+
+## 19. Known Scope and Limitations
+
+- The batch source is the DummyJSON Products API, a demonstration data source rather than a production commerce feed.
+- Product-view streaming events are synthetic.
+- The project demonstrates an end-to-end architecture and local integration; it does not claim production-scale throughput or high availability.
+- The direct Kafka streaming applications and the Airflow S3 analytics DAG are separate execution paths.
+- The Airflow streaming analytics DAG is manually triggered and processes data already present in S3; it does not supervise continuous Kafka consumers.
+- Elasticsearch must be running and reachable for the Airflow Elasticsearch upload task and the direct Elasticsearch streaming application.
+- Docker Desktop cAdvisor metrics describe the Docker environment and containers, not necessarily all physical host metrics.
+- Terraform configuration is validated, but EKS has intentionally not been deployed. The current Terraform CI workflow does not deploy AWS resources.
+- AWS costs depend on resource configuration, region, data volume, and runtime.
+
+## 20. Author
+
+**Chetan Barfa**
+B.Tech — Electronics and Telecommunication Engineering
+
+- GitHub: [Chetanbarfa23](https://github.com/Chetanbarfa23)
+- Project: [DataForge Repository](https://github.com/Chetanbarfa23/DataForge)
+
+<p align="center">
+  <strong>DataForge — From raw events to analytics-ready data.</strong>
+</p>
