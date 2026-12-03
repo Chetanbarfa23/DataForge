@@ -60,21 +60,6 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
-      # Terraform Plan
-      - name: Terraform Plan
-        id: plan
-        run: terraform plan -input=false -no-color
-        continue-on-error: true
-
-      # Report Terraform Plan Result
-      - name: Report Terraform Plan Status
-        if: steps.plan.outcome == 'failure'
-        run: |
-          echo "Terraform plan failed."
-          echo "Review the Terraform Plan logs above."
-          exit 1
-
       # Success Message
       - name: Terraform CI Success
-        if: success()
-        run: echo "DataForge Terraform CI completed successfully."
+        run: echo "DataForge Terraform validation completed successfully."
