@@ -14,6 +14,14 @@
   <img alt="CI/CD" src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20%7C%20Jenkins-success">
 </p>
 
+## End-to-End Architecture
+
+<p align="center">
+  <img src="docs/architecture/dataforge-architecture.svg" alt="DataForge end-to-end architecture showing batch ingestion, Kafka and Spark streaming, S3 lakehouse storage, Airflow analytics, DevOps, and monitoring" width="100%">
+</p>
+
+<p align="center"><em>DataForge architecture: ingestion, processing, storage, analytics, DevOps, and observability.</em></p>
+
 DataForge is an end-to-end data engineering project that demonstrates batch ingestion, lakehouse-style data processing, event streaming, analytics, search, workflow orchestration, infrastructure as code, CI/CD, and observability.
 
 The batch pipeline ingests product records from the [DummyJSON Products API](https://dummyjson.com/docs/products), validates them, transforms them with PySpark, and stores Bronze, Silver, and Gold datasets in Amazon S3. Separate Kafka and Spark Structured Streaming applications process synthetic product-view events. Airflow coordinates the configured batch and S3 analytics workflows. Elasticsearch provides searchable analytics and event indexing, while Jenkins, GitHub Actions, Terraform, Prometheus, cAdvisor, Grafana, and Docker demonstrate the platform engineering workflow.
