@@ -1,9 +1,15 @@
-# Read existing GitHub OIDC provider
+# ==========================================
+# Read Existing GitHub OIDC Provider
+# ==========================================
+
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
-# GitHub Actions trust policy
+# ==========================================
+# GitHub Actions Trust Policy
+# ==========================================
+
 data "aws_iam_policy_document" "github_trust" {
   statement {
     effect  = "Allow"
@@ -28,13 +34,19 @@ data "aws_iam_policy_document" "github_trust" {
   }
 }
 
-# Create GitHub Actions IAM role
+# ==========================================
+# Create GitHub Actions IAM Role
+# ==========================================
+
 resource "aws_iam_role" "github_actions" {
   name               = var.role_name
   assume_role_policy = data.aws_iam_policy_document.github_trust.json
 }
 
-# Permissions for GitHub Actions
+# ==========================================
+# GitHub Actions IAM Permissions
+# ==========================================
+
 resource "aws_iam_role_policy" "terraform_state" {
   name = "dataforge-terraform-state-access"
   role = aws_iam_role.github_actions.id
@@ -44,7 +56,10 @@ resource "aws_iam_role_policy" "terraform_state" {
 
     Statement = [
 
-      # Access Terraform remote state
+      # --------------------------------------
+      # S3 Terraform State Access
+      # --------------------------------------
+
       {
         Effect = "Allow"
 
@@ -69,7 +84,10 @@ resource "aws_iam_role_policy" "terraform_state" {
         Resource = var.bucket_arn
       },
 
-      # Inspect existing GitHub OIDC provider
+      # --------------------------------------
+      # GitHub OIDC Provider Permissions
+      # --------------------------------------
+
       {
         Effect = "Allow"
 
@@ -90,7 +108,10 @@ resource "aws_iam_role_policy" "terraform_state" {
         Resource = "arn:aws:iam::868335351942:oidc-provider/token.actions.githubusercontent.com"
       },
 
-      # Read existing GitHub Actions IAM role and its policies
+      # --------------------------------------
+      # GitHub Actions IAM Role Permissions
+      # --------------------------------------
+
       {
         Effect = "Allow"
 
@@ -102,6 +123,27 @@ resource "aws_iam_role_policy" "terraform_state" {
         ]
 
         Resource = "arn:aws:iam::868335351942:role/dataforge-github-actions"
+      },
+
+      # --------------------------------------
+      # Amazon ECR Permissions
+      # --------------------------------------
+
+      {
+        Effect = "Allow"
+
+        Action = [
+          "ecr:DescribeRepositories",
+          "ecr:CreateRepository",
+          "ecr:DeleteRepository",
+          "ecr:PutLifecyclePolicy",
+          "ecr:GetLifecyclePolicy",
+          "ecr:DeleteLifecyclePolicy",
+          "ecr:TagResource",
+          "ecr:UntagResource"
+        ]
+
+        Resource = "arn:aws:ecr:ap-southeast-2:868335351942:repository/dataforge-airflow"
       }
     ]
   })
