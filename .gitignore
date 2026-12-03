@@ -33,3 +33,6 @@ airflow.cfg
 # Editor and temporary backup files
 *.save
 *.bakjenkins_home_backup.tar.gz
+README_backup.md
+jenkins_home_backup.tar.gz
+*.py.bak
