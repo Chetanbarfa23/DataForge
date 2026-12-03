@@ -12,3 +12,13 @@ output "project_name" {
   description = "DataForge project name"
   value       = var.project_name
 }
+
+output "ecr_repository_name" {
+  description = "DataForge ECR repository name"
+  value       = module.ecr.repository_name
+}
+
+output "ecr_repository_url" {
+  description = "DataForge ECR repository URL"
+  value       = module.ecr.repository_url
+}

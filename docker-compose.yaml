@@ -1,27 +1,105 @@
 services:
+  # Airflow orchestration
   airflow:
     build:
       context: .
       dockerfile: docker/airflow/Dockerfile
-
     image: dataforge-airflow:3.1.0
     container_name: dataforge-airflow
-
     command: standalone
-
     ports:
       - "8080:8080"
-
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__PARALLELISM: "4"
       PYTHONPATH: /opt/airflow/project
       AWS_PROFILE: datafrog
       AWS_DEFAULT_REGION: ap-southeast-2
-
+      ELASTICSEARCH_URL: http://host.docker.internal:9200
     volumes:
       - ./dags:/opt/airflow/dags
       - ./:/opt/airflow/project
       - ${HOME}/.aws:/home/airflow/.aws:ro
-
     working_dir: /opt/airflow/project
+
+  # Prometheus monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: dataforge-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    restart: unless-stopped
+
+  # Grafana visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: dataforge-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: "smtp.gmail.com:587"
+      GF_SMTP_USER: "barfachetan5@gmail.com"
+      GF_SMTP_PASSWORD: "${GRAFANA_SMTP_PASSWORD}"
+      GF_SMTP_FROM_ADDRESS: "barfachetan5@gmail.com"
+      GF_SMTP_FROM_NAME: "DataForge Grafana"
+      GF_SMTP_STARTTLS_POLICY: "Mandatory"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # Docker container monitoring
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: dataforge-cadvisor
+    ports:
+      - "8081:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    privileged: true
+    restart: unless-stopped
+
+  # Jenkins CI/CD
+  jenkins:
+    build:
+      context: .
+      dockerfile: docker/jenkins/Dockerfile
+    image: dataforge-jenkins:latest
+    container_name: dataforge-jenkins
+    user: root
+    ports:
+      - "8082:8080"
+      - "50000:50000"
+    environment:
+      AWS_PROFILE: datafrog
+      AWS_DEFAULT_REGION: ap-southeast-2
+      AWS_CONFIG_FILE: /var/jenkins_home/.aws/config
+      AWS_SHARED_CREDENTIALS_FILE: /var/jenkins_home/.aws/credentials
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${HOME}/.aws:/var/jenkins_home/.aws:ro
+    restart: unless-stopped
+
+# Persistent volumes
+volumes:
+  prometheus_data:
+  grafana_data:
+
+  # Reuse existing Jenkins data and pipelines
+  jenkins_home:
+    external: true
+    name: jenkins_home
